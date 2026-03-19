@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>婴儿表情检测系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>👶 婴儿表情检测系统</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="image">图片检测</button>
+            <button class="tab-btn" data-tab="video">视频检测</button>
+            <button class="tab-btn" data-tab="camera">摄像头监测</button>
+            <button class="tab-btn" data-tab="timeline">状态时间线</button>
+            <button class="tab-btn" data-tab="history">历史记录</button>
+        </div>
+
+        <div class="tab-content active" id="image-tab">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">点击或拖拽上传婴儿图片</div>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            
+            <div class="preview" id="preview">
+                <img id="previewImage" src="" alt="预览图片">
+                <button class="analyze-btn" id="analyzeBtn">开始分析</button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>正在分析中，请稍候...</p>
+            </div>
+            
+            <div class="result" id="result">
+                <h2>📊 分析结果</h2>
+                <div class="result-item">
+                    <div class="result-label">表情类型</div>
+                    <div class="result-value" id="expression"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">情绪强度</div>
+                    <div class="result-value" id="emotionIntensity"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">眼神状态</div>
+                    <div class="result-value" id="eyeState"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">嘴部状态</div>
+                    <div class="result-value" id="mouthState"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">整体状态</div>
+                    <div class="result-value" id="overallState"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">置信度</div>
+                    <div class="result-value" id="confidence"></div>
+                </div>
+                <div class="result-item suggestions">
+                    <div class="result-label">建议</div>
+                    <ul id="suggestions"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="video-tab">
+            <div class="upload-area" id="videoUploadArea">
+                <div class="upload-icon">🎬</div>
+                <div class="upload-text">点击或拖拽上传婴儿视频</div>
+                <input type="file" id="videoInput" accept="video/*">
+            </div>
+            
+            <div class="preview" id="videoPreview">
+                <video id="previewVideo" controls></video>
+                <button class="analyze-btn" id="analyzeVideoBtn">开始分析</button>
+            </div>
+            
+            <div class="loading" id="videoLoading">
+                <div class="loading-spinner"></div>
+                <p>正在分析视频中，请稍候...</p>
+            </div>
+            
+            <div class="result" id="videoResult">
+                <h2>📊 视频分析结果</h2>
+                <div id="videoResultsList"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="camera-tab">
+            <div class="camera-container">
+                <div class="camera-controls">
+                    <button class="btn btn-primary" id="startCameraBtn">开启摄像头监测</button>
+                    <button class="btn btn-danger" id="stopCameraBtn">停止监测</button>
+                    <button class="btn btn-secondary" id="captureFrameBtn">立即捕获</button>
+                </div>
+                
+                <div class="camera-settings">
+                    <label>
+                        捕获间隔（秒）：
+                        <input type="number" id="captureInterval" value="30" min="10" max="300">
+                    </label>
+                    <label>
+                        <input type="checkbox" id="enableNotifications" checked>
+                        启用通知
+                    </label>
+                </div>
+                
+                <div class="camera-view">
+                    <video id="cameraVideo" autoplay playsinline></video>
+                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                </div>
+                
+                <div class="camera-status" id="cameraStatus">
+                    <p>摄像头状态：未启动</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="timeline-tab">
+            <div class="timeline-controls">
+                <button class="btn btn-primary" id="refreshTimelineBtn">刷新时间线</button>
+                <select id="timelineHours">
+                    <option value="1">最近1小时</option>
+                    <option value="6">最近6小时</option>
+                    <option value="24" selected>最近24小时</option>
+                    <option value="72">最近3天</option>
+                </select>
+            </div>
+            
+            <div class="timeline-actions" id="timelineActions" style="display: none;">
+                <label class="select-all-label">
+                    <input type="checkbox" id="selectAllTimelineCheckbox"> 全选
+                </label>
+                <button class="btn btn-success" id="exportTimelineBtn">📥 导出选中</button>
+                <button class="btn btn-danger" id="deleteTimelineBtn">🗑️ 删除选中</button>
+                <span id="timelineSelectedCount">已选择 0 条</span>
+            </div>
+            
+            <div class="timeline-summary" id="timelineSummary">
+                <h3>📈 情绪统计</h3>
+                <div id="summaryContent"></div>
+            </div>
+            
+            <div class="timeline-trends" id="timelineTrends">
+                <h3>📉 情绪趋势</h3>
+                <div id="trendsContent"></div>
+            </div>
+            
+            <div class="timeline-records" id="timelineRecords">
+                <h3>📋 检测记录</h3>
+                <div id="timelineRecordsList"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="history-tab">
+            <div class="history-controls">
+                <button class="btn btn-primary" id="refreshHistoryBtn">刷新历史</button>
+                <select id="historyType">
+                    <option value="all">全部记录</option>
+                    <option value="image">图片检测</option>
+                    <option value="video">视频检测</option>
+                </select>
+                <select id="historyLimit">
+                    <option value="20">最近20条</option>
+                    <option value="50" selected>最近50条</option>
+                    <option value="100">最近100条</option>
+                </select>
+            </div>
+            
+            <div class="history-actions" id="historyActions" style="display: none;">
+                <label class="select-all-label">
+                    <input type="checkbox" id="selectAllCheckbox"> 全选
+                </label>
+                <button class="btn btn-success" id="exportHistoryBtn">📥 导出选中</button>
+                <button class="btn btn-danger" id="deleteHistoryBtn">🗑️ 删除选中</button>
+                <span id="selectedCount">已选择 0 条</span>
+            </div>
+            
+            <div class="history-summary" id="historySummary">
+                <h3>📊 检测统计</h3>
+                <div id="historySummaryContent"></div>
+            </div>
+            
+            <div class="history-records" id="historyRecords">
+                <h3>📋 历史记录</h3>
+                <div id="historyRecordsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
